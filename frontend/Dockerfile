@@ -14,14 +14,21 @@ RUN npm run build
 FROM nginxinc/nginx-unprivileged:1.31-alpine-slim@sha256:a8cb0f33d51fa107c96fd2bd3a71aaf564ec131e9d2bdf8700944f0ed8b170d7 AS runtime
 # Alpine publishes fixes more often than the base image is rebuilt: upgrade its packages (apk needs root)
 USER root
+# Changing PACKAGES_REFRESHED (CI passes the UTC date) re-runs the apk upgrade below instead of reusing a cached
+# layer, so a fix Alpine published since the last build is picked up within a day.
+ARG PACKAGES_REFRESHED
 RUN apk upgrade --no-cache
+# The entrypoint only sources executable .envsh files (it sets the CSP for Razorpay Checkout before templating).
+# Carriage returns are stripped so a Windows checkout with CRLF line endings still starts: the shell would
+# otherwise read "then\r" and stop with "unexpected end of file (expecting then)".
+COPY nginx/15-razorpay-csp.envsh /docker-entrypoint.d/15-razorpay-csp.envsh
+RUN sed -i 's/\r$//' /docker-entrypoint.d/15-razorpay-csp.envsh \
+ && chmod 0755 /docker-entrypoint.d/15-razorpay-csp.envsh
 # nginx runs as the unprivileged uid 101; stated here so the guarantee does not depend on the base image
 USER 101
 # Templates are rendered into conf.d at start-up (mounted as tmpfs when the filesystem is read-only)
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
-# The entrypoint only sources executable .envsh files (it sets the CSP for Razorpay Checkout before templating)
-COPY --chmod=0755 nginx/15-razorpay-csp.envsh /docker-entrypoint.d/15-razorpay-csp.envsh
 COPY --from=build /app/dist /usr/share/nginx/html
 ENV API_UPSTREAM=api-gateway:8000 \
     TRUSTED_PROXY_CIDR=127.0.0.1/32 \
