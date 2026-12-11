@@ -12,9 +12,9 @@
   "dependencies": {
     "@banksphere/common": "*",
     "cors": "^2.8.5",
-    "dotenv": "^18.0.8",
+    "dotenv": "^18.0.10",
     "express": "^4.19.2",
-    "ioredis": "^6.0.0"
+    "ioredis": "^6.1.1"
   },
   "devDependencies": {
     "@types/cors": "^2.8.17",

@@ -16,9 +16,9 @@
   "dependencies": {
     "@banksphere/common": "*",
     "@prisma/client": "^5.14.0",
-    "dotenv": "^18.0.8",
+    "dotenv": "^18.0.10",
     "express": "^4.19.2",
-    "ioredis": "^6.0.0",
+    "ioredis": "^6.1.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
