@@ -67,6 +67,9 @@ services:
       # Simulator mode exists only outside production; JSON logs like every other container
       NODE_ENV: development
       LOG_PRETTY: "false"
+      # Same as transaction-service below: a refund needs a step-up, and on a fresh database the administrators'
+      # authenticators are minutes old (production: 24h)
+      MFA_FACTOR_MIN_AGE_HOURS: "0"
     depends_on:
       razorpay-simulator: { condition: service_healthy }
 
@@ -77,7 +80,7 @@ services:
       KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://127.0.0.1:9092
 
   mailpit:
-    image: axllent/mailpit:v1.21@sha256:81370195cd4a0eab9604d17c2617a7525b0486f9365555253b6c5376c6350f1a
+    image: axllent/mailpit:v1.34@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
     restart: unless-stopped
     networks: [backend, devhost]
     ports:
@@ -103,6 +106,8 @@ services:
   assistant-service:
     environment:
       ASSISTANT_MESSAGES_PER_MINUTE: "600"
+      # The assistant explains the step-up policy; keep its answer in line with this stack
+      MFA_FACTOR_MIN_AGE_HOURS: "0"
 
   auth-service:
     environment:
