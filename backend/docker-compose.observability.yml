@@ -58,7 +58,7 @@ services:
       retries: 10
 
   grafana:
-    image: grafana/grafana:13.3.1
+    image: grafana/grafana:13.4.0
     restart: unless-stopped
     read_only: true
     security_opt: ["no-new-privileges:true"]
@@ -104,7 +104,7 @@ services:
   # One exporter per Redis instance: security (AOF, never evicts), edge rate limits, application cache
   redis-exporter-security:
     <<: *exporter
-    image: oliver006/redis_exporter:v1.99.0
+    image: oliver006/redis_exporter:v1.100.0
     environment:
       REDIS_ADDR: redis://redis:6379
       # The read-only `reader` ACL user already has PING and INFO
@@ -115,7 +115,7 @@ services:
 
   redis-exporter-ratelimit:
     <<: *exporter
-    image: oliver006/redis_exporter:v1.99.0
+    image: oliver006/redis_exporter:v1.100.0
     networks: [apps, observability]
     environment:
       REDIS_ADDR: redis://redis-ratelimit:6379
@@ -123,7 +123,7 @@ services:
 
   redis-exporter-cache:
     <<: *exporter
-    image: oliver006/redis_exporter:v1.99.0
+    image: oliver006/redis_exporter:v1.100.0
     environment:
       REDIS_ADDR: redis://redis-cache:6379
       REDIS_USER: monitor
